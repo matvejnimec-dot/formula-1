@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Formula-1 Fan Hub — Формула 1</title>
+  <meta name="description" content="Сайт новин і статистики Формули-1 — пілоти, команди, календар гонок та таблиця чемпіонату." />
+  <style>
+    /* -------------------------
+       Reset & base
+       -------------------------*/
+    :root{
+      --bg: #0f1724;
+      --card: #0b1220;
+      --muted: #9aa6b2;
+      --accent: #e10600; /* F1 red */
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --text: #e6eef6;
+      --success: #28a745;
+      --danger: #ff4d4f;
+    }
+    [data-theme="light"]{
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --muted: #4b5563;
+      --accent: #d40000;
+      --glass: rgba(16,24,40,0.03);
+      --glass-2: rgba(16,24,40,0.02);
+      --text: #0b1220;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,var(--bg), #041022 80%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:24px;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    .container{max-width:1200px;margin:0 auto}
+
+    /* -------------------------
+       Header / Nav
+       -------------------------*/
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:24px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:52px;height:52px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),#ff7a7a);
+      display:grid;place-items:center;font-weight:700;color:white;
+      box-shadow:0 6px 18px rgba(0,0,0,0.35);
+    }
+    nav{display:flex;gap:14px;align-items:center}
+    nav a{padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:600}
+    nav a:hover{background:var(--glass);color:var(--text)}
+
+    .controls{display:flex;gap:8px;align-items:center}
+    .btn{
+      background:var(--accent); color:white; padding:8px 12px; border-radius:10px; border:0; cursor:pointer;
+      box-shadow:0 6px 14px rgba(0,0,0,0.3);
+      font-weight:700;
+    }
+    .icon-btn{
+      background:transparent;border:1px solid var(--glass);padding:8px;border-radius:10px;color:var(--muted);cursor:pointer;
+    }
+
+    /* -------------------------
+       Hero
+       -------------------------*/
+    .hero{
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:20px;
+      align-items:stretch;
+      margin-bottom:24px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;padding:20px;box-shadow:0 6px 30px rgba(2,6,23,0.6);
+      border:1px solid var(--glass-2);
+    }
+    .hero-left h1{margin:0 0 8px;font-size:28px}
+    .subtitle{color:var(--muted);margin-bottom:12px}
+
+    .stats{
+      display:flex;gap:12px;margin-top:12px;
+    }
+    .stat{
+      background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);
+      padding:14px;border-radius:12px;text-align:center;flex:1;
+    }
+    .stat .num{font-weight:800;font-size:18px}
+    .stat .label{font-size:13px;color:var(--muted)}
+
+    /* -------------------------
+       Grid sections
+       -------------------------*/
+    .grid-3{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+    }
+    .grid-2{
+      display:grid;grid-template-columns:1fr 380px;gap:16px;
+    }
+
+    /* -------------------------
+       Driver cards
+       -------------------------*/
+    .driver{
+      display:flex;gap:12px;align-items:center;
+    }
+    .avatar{
+      width:72px;height:72px;border-radius:12px;background:linear-gradient(180deg,#ffffff08,#00000008);
+      display:grid;place-items:center;font-weight:800;font-size:20px;color:var(--text);
+      border:1px solid var(--glass);
+      flex-shrink:0;
+    }
+    .driver .name{font-weight:800}
+    .driver .team{color:var(--muted);font-size:13px}
+    .progress{
+      height:8px;background:var(--glass);border-radius:999px;overflow:hidden;margin-top:8px;
+    }
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffb3b3);}
+
+    /* -------------------------
+       Standings table
+       -------------------------*/
+    table{width:100%;border-collapse:collapse}
+    thead th{
+      text-align:left;padding:12px;background:transparent;font-size:13px;color:var(--muted);
+      border-bottom:1px solid var(--glass);
+    }
+    tbody td{padding:12px;border-bottom:1px dashed rgba(255,255,255,0.03)}
+    .points{font-weight:800}
+    .team-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 8px;border-radius:999px;background:var(--glass);font-weight:700}
+    .driver-row:hover{background:linear-gradient(90deg, rgba(255,255,255,0.015), transparent)}
+
+    /* -------------------------
+       Schedule list
+       -------------------------*/
+    .race{
+      display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+    }
+    .race .name{font-weight:700}
+    .race .date{color:var(--muted);font-size:13px}
+
+    /* -------------------------
+       Carousel
+       -------------------------*/
+    .carousel{position:relative;overflow:hidden;border-radius:12px}
+    .slides{display:flex;transition:transform 400ms ease}
+    .slide{min-width:100%;padding:20px;display:grid;grid-template-columns:1fr 200px;gap:16px;align-items:center}
+    .slide .text h3{margin:0 0 6px}
+    .carousel .nav{
+      position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);display:flex;justify-content:space-between;
+    }
+    .dotbar{display:flex;gap:8px;justify-content:center;padding:10px 0}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--glass);cursor:pointer}
+    .dot.active{background:var(--accent)}
+
+    /* -------------------------
+       Responsive
+       -------------------------*/
+    @media (max-width:1000px){
+      .hero{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+      .grid-3{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:640px){
+      nav{display:none}
+      .grid-3{grid-template-columns:1fr}
+      .slide{grid-template-columns:1fr}
+      .controls .hide-sm{display:none}
+      body{padding:14px}
+    }
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    .center{display:flex;align-items:center;gap:8px}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid var(--glass);background:transparent}
+    .search{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;border:1px solid var(--glass);background:transparent}
+    input[type="text"]{background:transparent;border:0;outline:none;color:var(--text);font-size:14px}
+    /* subtle entrance */
+    .fade-in{animation:fadeIn .6s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">F1</div>
+        <div>
+          <div style="font-weight:800">Formula-1 Fan Hub</div>
+          <div class="muted small">Офіційно-побажливо, фанатське</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#home">Головна</a>
+        <a href="#drivers">Пілоти</a>
+        <a href="#standings">Таблиця</a>
+        <a href="#calendar">Календар</a>
+      </nav>
+
+      <div class="controls">
+        <div class="search" title="Пошук пілота">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.5"/></svg>
+          <input id="searchInput" type="text" placeholder="Пошук пілота, команди..." />
+        </div>
+        <button class="icon-btn hide-sm" id="themeBtn" title="Перемкнути тему">🌓</button>
+        <button class="btn" id="subscribeBtn">Підписатися</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO -->
+      <section id="home" class="hero">
+        <div class="card hero-left fade-in">
+          <h1>Готові до старту? — Формула-1 2025</h1>
+          <div class="subtitle">Новини, результати, таблиці й календар — усе в одному місці. Слідкуй за улюбленими пілотами та командами.</div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <button class="btn" onclick="alert('Підписка тимчасово недоступна — демо')">Отримувати оновлення</button>
+            <div class="pill small muted">Live timing, Telemetry (демо)</div>
+          </div>
+
+          <div class="stats" style="margin-top:18px">
+            <div class="stat">
+              <div class="num">24</div>
+              <div class="label">Гонки в сезоні</div>
+            </div>
+            <div class="stat">
+              <div class="num">20</div>
+              <div class="label">Команд</div>
+            </div>
+            <div class="stat">
+              <div class="num">40+</div>
+              <div class="label">Пілотів та резервів</div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;display:flex;gap:12px;align-items:center">
+            <div class="small muted">Останній гран-прі:</div>
+            <div class="pill">Гран-прі Бахрейну — <strong>Результати доступні</strong></div>
+          </div>
+        </div>
+
+        <aside class="card hero-right fade-in">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div style="font-weight:800">Календар — найближчі гонки</div>
+            <div class="small muted">Оновлено: сьогодні</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="race">
+              <div>
+                <div class="name">Гран-прі Монако</div>
+                <div class="small muted">Монте-Карло — 01 червня</div>
+              </div>
+              <div class="small points">LIVE</div>
+            </div>
+            <div class="race">
+              <div>
+                <div class="name">Гран-прі Канади</div>
+                <div class="small muted">Монреаль — 08 червня</div>
+              </div>
+              <div class="small muted">21 дн</div>
+            </div>
+            <div class="race">
+              <div>
+                <div class="name">Гран-прі Австрії</div>
+                <div class="small muted">Шпільберг — 22 червня</div>
+              </div>
+              <div class="small muted">42 дн</div>
+            </div>
+          </div>
+
+        </aside>
+      </section>
+
+      <!-- MAIN GRID -->
+      <section style="margin-top:18px" class="grid-2">
+        <!-- Left column -->
+        <div>
+          <!-- Drivers -->
+          <div id="drivers" class="card fade-in" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div style="font-weight:800;font-size:16px">Топ-пілоти</div>
+              <div class="muted small">Оновлено: демонстраційні дані</div>
+            </div>
+
+            <div id="driversList" style="display:grid;gap:10px">
+              <!-- driver cards injected by JS -->
+            </div>
+          </div>
+
+          <!-- Standings -->
+          <div id="standings" class="card fade-in">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div style="font-weight:800;font-size:16px">Таблиця чемпіонату — Пілоти</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <select id="sortSelect" class="pill small">
+                  <option value="points">За очками</option>
+                  <option value="wins">За перемогами</option>
+                  <option value="name">За ім'ям</option>
+                </select>
+                <div class="small muted">Фільтр:</div>
+                <select id="teamFilter" class="pill small">
+                  <option value="">Усі команди</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="overflow:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Пілот</th>
+                    <th>Команда</th>
+                    <th>Перемоги</th>
+                    <th>Подіуми</th>
+                    <th style="text-align:right">ОЧКИ</th>
+                  </tr>
+                </thead>
+                <tbody id="standingsBody">
+                  <!-- injected -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <aside>
+          <div class="card fade-in" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <div style="font-weight:800">Карусель найцікавішого</div>
+              <div class="small muted">Фото/анонси</div>
+            </div>
+
+            <div class="carousel" id="carousel">
+              <div class="slides" id="slides">
+                <div class="slide">
+                  <div class="text">
+                    <h3>Mercedes — нова аеродинаміка</h3>
+                    <p class="muted small">Команда представила оновлене антикрило перед наступним етапом. Очікується покращення на прямих.</p>
+                    <div style="margin-top:12px" class="center">
+                      <div class="pill small">Читати</div>
+                      <div class="pill small muted">Оновлено: 3 години тому</div>
+                    </div>
+                  </div>
+                  <div style="display:grid;place-items:center">
+                    <!-- simple SVG as placeholder -->
+                    <svg width="140" height="90" viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="car">
+                      <rect width="140" height="90" rx="10" fill="rgba(255,255,255,0.03)"/>
+                      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="var(--muted)" font-size="12">F1 Image</text>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="slide">
+                  <div class="text">
+                    <h3>Рекорд круга в Спа?</h3>
+                    <p class="muted small">Хто має шанс побити найшвидший час? Аналітика траси та покриття.</p>
+                    <div style="margin-top:12px" class="center">
+                      <div class="pill small">Аналітика</div>
+                      <div class="pill small muted">12 коментарів</div>
+                    </div>
+                  </div>
+                  <div style="display:grid;place-items:center">
+                    <svg width="140" height="90" viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="140" height="90" rx="10" fill="rgba(255,255,255,0.03)"/>
+                      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="var(--muted)" font-size="12">Track</text>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="slide">
+                  <div class="text">
+                    <h3>Інтерв'ю з молодим пілотом</h3>
+                    <p class="muted small">Про шлях у картингу, дебют та досвід роботи в молодіжній академії.</p>
+                    <div style="margin-top:12px" class="center">
+                      <div class="pill small">Переглянути</div>
+                      <div class="pill small muted">Відео</div>
+                    </div>
+                  </div>
+                  <div style="display:grid;place-items:center">
+                    <svg width="140" height="90" viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="140" height="90" rx="10" fill="rgba(255,255,255,0.03)"/>
+                      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="var(--muted)" font-size="12">Interview</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="nav">
+                <button class="icon-btn" id="prevSlide" aria-label="Previous">◀</button>
+                <button class="icon-btn" id="nextSlide" aria-label="Next">▶</button>
+              </div>
+
+              <div class="dotbar" id="dotbar" style="padding-top:12px"></div>
+            </div>
+          </div>
+
+          <div class="card fade-in">
+            <div style="font-weight:800;margin-bottom:8px">Швидкі посилання</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <a class="pill small" href="#">Результати Ґран-прі</a>
+              <a class="pill small" href="#">Трансляції</a>
+              <a class="pill small" href="#">Технічний аналіз</a>
+              <a class="pill small" href="#">Історія чемпіонів</a>
+            </div>
+          </div>
+
+        </aside>
+      </section>
+
+      <footer style="margin-top:24px;text-align:center" class="muted small">
+        © <span id="year"></span> Formula-1 Fan Hub — демо. Дані демонстраційні.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    /************************************************************
+     * Демонстраційні дані
+     ************************************************************/
+    const driversData = [
+      { pos: 1, name: "Макс Ферстаппен", team: "Red Bull Racing", points: 387, wins: 12, podiums: 14, pace: 92 },
+      { pos: 2, name: "Льюїс Гемілтон", team: "Mercedes", points: 283, wins: 3, podiums: 8, pace: 86 },
+      { pos: 3, name: "Чарльз Леклер", team: "Ferrari", points: 241, wins: 2, podiums: 7, pace: 85 },
+      { pos: 4, name: "Ландо Норріс", team: "McLaren", points: 205, wins: 1, podiums: 5, pace: 83 },
+      { pos: 5, name: "Карлос Сайнс", team: "Ferrari", points: 197, wins: 0, podiums: 3, pace: 82 }
+    ];
+
+    const upcomingRaces = [
+      { name: "Гран-прі Монако", date: "2025-06-01", location: "Монте-Карло" },
+      { name: "Гран-прі Канади", date: "2025-06-08", location: "Монреаль" },
+      { name: "Гран-прі Австрії", date: "2025-06-22", location: "Шпільберг" },
+    ];
+
+    /************************************************************
+     * DOM utility
+     ************************************************************/
+    const q = sel => document.querySelector(sel);
+    const qa = sel => Array.from(document.querySelectorAll(sel));
+
+    /************************************************************
+     * Render drivers list
+     ************************************************************/
+    function renderDrivers(filter=""){
+      const container = q('#driversList');
+      container.innerHTML = '';
+      const filtered = driversData.filter(d=>{
+        const term = filter.trim().toLowerCase();
+        if(!term) return true;
+        return d.name.toLowerCase().includes(term) || d.team.toLowerCase().includes(term);
+      });
+
+      filtered.forEach(d=>{
+        const el = document.createElement('div');
+        el.className = 'card driver fade-in';
+        el.innerHTML = `
+          <div class="avatar" aria-hidden>${d.name.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+              <div>
+                <div class="name">${d.name}</div>
+                <div class="team small muted">${d.team}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="points" style="font-weight:900">${d.points}</div>
+                <div class="small muted">Очки</div>
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <div class="small muted">Показник темпу</div>
+              <div class="progress"><i style="width:${d.pace}%"></i></div>
+            </div>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+
+      if(filtered.length === 0){
+        container.innerHTML = '<div class="muted small">За запитом нічого не знайдено.</div>';
+      }
+    }
+
+    /************************************************************
+     * Render standings table
+     ************************************************************/
+    function renderStandings(sortBy='points', teamFilter=''){
+      const tbody = q('#standingsBody');
+      let list = driversData.slice();
+
+      if(teamFilter){
+        list = list.filter(d => d.team === teamFilter);
+      }
+
+      if(sortBy === 'points'){
+        list.sort((a,b)=>b.points - a.points);
+      } else if(sortBy === 'wins'){
+        list.sort((a,b)=>b.wins - a.wins);
+      } else if(sortBy === 'name'){
+        list.sort((a,b)=>a.name.localeCompare(b.name));
+      }
+
+      tbody.innerHTML = '';
+      list.forEach((d,idx)=>{
+        const tr = document.createElement('tr');
+        tr.className = 'driver-row';
+        tr.innerHTML = `
+          <td style="width:48px">${idx+1}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="width:40px;height:40px;border-radius:8px;font-size:12px">${d.name.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+              <div>
+                <div style="font-weight:800">${d.name}</div>
+                <div class="small muted">${d.team}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="team-badge">${d.team}</span></td>
+          <td>${d.wins}</td>
+          <td>${d.podiums}</td>
+          <td style="text-align:right" class="points">${d.points}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /************************************************************
+     * Populate team filter
+     ************************************************************/
+    function populateTeamFilter(){
+      const sel = q('#teamFilter');
+      const teams = Array.from(new Set(driversData.map(d=>d.team)));
+      teams.forEach(team=>{
+        const opt = document.createElement('option');
+        opt.value = team; opt.textContent = team;
+        sel.appendChild(opt);
+      });
+    }
+
+    /************************************************************
+     * Carousel logic
+     ************************************************************/
+    function initCarousel(){
+      const slides = q('#slides');
+      const slideCount = slides.children.length;
+      let index = 0;
+      const dotbar = q('#dotbar');
+
+      function update(){
+        slides.style.transform = `translateX(-${index * 100}%)`;
+        qa('.dot').forEach((el,i)=>el.classList.toggle('active', i===index));
+      }
+
+      // create dots
+      for(let i=0;i<slideCount;i++){
+        const d = document.createElement('div');
+        d.className = 'dot' + (i===0 ? ' active' : '');
+        d.addEventListener('click',()=>{ index=i; update(); });
+        dotbar.appendChild(d);
+      }
+
+      q('#prevSlide').addEventListener('click', ()=>{ index = (index-1+slideCount)%slideCount; update(); });
+      q('#nextSlide').addEventListener('click', ()=>{ index = (index+1)%slideCount; update(); });
+
+      // auto-advance
+      let auto = setInterval(()=>{ index = (index+1)%slideCount; update(); }, 6000);
+      q('#carousel').addEventListener('mouseenter', ()=>clearInterval(auto));
+      q('#carousel').addEventListener('mouseleave', ()=> auto = setInterval(()=>{ index = (index+1)%slideCount; update(); }, 6000));
+    }
+
+    /************************************************************
+     * Theme toggle
+     ************************************************************/
+    function initTheme(){
+      const btn = q('#themeBtn');
+      const root = document.body;
+      btn.addEventListener('click', ()=>{
+        const cur = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        const next = cur === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+      });
+      const saved = localStorage.getItem('theme');
+      if(saved) root.setAttribute('data-theme', saved);
+    }
+
+    /************************************************************
+     * Search input binding
+     ************************************************************/
+    function initSearch(){
+      const s = q('#searchInput');
+      s.addEventListener('input', (e)=>{
+        renderDrivers(e.target.value);
+        // quick filter for standings too (by driver name)
+        const filter = e.target.value.trim().toLowerCase();
+        if(filter){
+          const matched = driversData.find(d => d.name.toLowerCase().includes(filter));
+          if(matched){
+            renderStandings('points', '');
+            // highlight would be additional feature
+          }
+        } else {
+          renderStandings('points','');
+        }
+      });
+    }
+
+    /************************************************************
+     * Wire up controls
+     ************************************************************/
+    function initControls(){
+      q('#subscribeBtn').addEventListener('click', ()=>alert('Дякуємо! У демо підписка не активна.'));
+
+      q('#sortSelect').addEventListener('change', (e)=>{
+        renderStandings(e.target.value, q('#teamFilter').value);
+      });
+      q('#teamFilter').addEventListener('change', (e)=>{
+        renderStandings(q('#sortSelect').value, e.target.value);
+      });
+    }
+
+    /************************************************************
+     * Init app
+     ************************************************************/
+    function init(){
+      document.getElementById('year').textContent = new Date().getFullYear();
+      renderDrivers();
+      populateTeamFilter();
+      renderStandings();
+      initCarousel();
+      initTheme();
+      initSearch();
+      initControls();
+    }
+
+    // Run on load
+    document.addEventListener('DOMContentLoaded', init);
+
+    /************************************************************
+     * Accessibility small improvement: keyboard navigation for carousel
+     ************************************************************/
+    document.addEventListener('keydown', (e)=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();
+        if(e.key === 'ArrowLeft') q('#prevSlide').click();
+        if(e.key === 'ArrowRight') q('#nextSlide').click();
+      }
+    });
+
+  </script>
+</body>
+</html>
